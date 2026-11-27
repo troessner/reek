@@ -106,7 +106,7 @@ module Reek
       raise
     rescue EncodingError
       raise Errors::EncodingError.new(origin: origin)
-    rescue Parser::SyntaxError
+    rescue SyntaxError
       raise Errors::SyntaxError.new(origin: origin)
     rescue StandardError
       raise Errors::IncomprehensibleSourceError.new(origin: origin)

@@ -1,14 +1,7 @@
 # frozen_string_literal: true
 
-require_relative '../cli/silencer'
-# Silence Parser's warnings about Ruby micro version differences
-Reek::CLI::Silencer.silently { require 'parser/current' }
 require_relative '../tree_dresser'
 require_relative '../ast/node'
-require_relative '../ast/builder'
-
-# Opt in to new way of representing lambdas
-Reek::AST::Builder.emit_lambda = true
 
 module Reek
   module Source
@@ -24,10 +17,8 @@ module Reek
       # @param source [File|Pathname|IO|String] Ruby source code
       # @param origin [String] Origin of the source code. Will be determined
       #   automatically if left blank.
-      # @param parser the parser to use for generating AST's out of the given code
-      def initialize(source:, origin: nil, parser: self.class.default_parser)
+      def initialize(source:, origin: nil)
         @origin = origin
-        @parser = parser
         @source = source
       end
 
@@ -51,14 +42,6 @@ module Reek
 
       def syntax_tree
         @syntax_tree ||= parse
-      end
-
-      def self.default_parser
-        Parser::CurrentRuby.new(AST::Builder.new).tap do |parser|
-          diagnostics = parser.diagnostics
-          diagnostics.all_errors_are_fatal = true
-          diagnostics.ignore_warnings      = true
-        end
       end
 
       def origin
@@ -118,13 +101,18 @@ module Reek
       #
       # @return Reek::AST::Node the AST presentation for the given code
       def parse
-        buffer = Parser::Source::Buffer.new(origin, 1)
-        buffer.source = code
-        ast, comments = parser.parse_with_comments(buffer)
+        prc = RuboCop::AST::ProcessedSource.new code, RUBY_VERSION.to_f, origin
+        process_diagnostics(prc)
+        TreeDresser.new.dress(prc.ast, prc.ast_with_comments) || AST::Node.new(:empty)
+      end
 
-        # See https://whitequark.github.io/parser/Parser/Source/Comment/Associator.html
-        comment_map = Parser::Source::Comment.associate(ast, comments)
-        TreeDresser.new.dress(ast, comment_map) || AST::Node.new(:empty)
+      def process_diagnostics(processed_source)
+        if (err = processed_source.parser_error)
+          raise err
+        end
+        if (err = processed_source.diagnostics.find { _1.level == :error })
+          raise SyntaxError, err.render.join("\n")
+        end
       end
     end
   end

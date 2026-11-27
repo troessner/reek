@@ -8,7 +8,7 @@ module Reek
     class SyntaxError < BaseError
       TEMPLATE = "Source '%<source>s' cannot be processed by Reek due to a syntax error in the source file."
 
-      LONG_TEMPLATE = <<-MESSAGE
+      LONG_TEMPLATE = <<~MESSAGE
         !!!
         %<message>s
 
@@ -19,14 +19,9 @@ module Reek
         - Check the syntax of the problematic file
         - If the file is not in fact a Ruby file, exclude it in your .reek.yml file
 
-        Exception message:
+        Syntax error message:
 
         %<exception>s
-
-        Original backtrace:
-
-        %<original>s
-
         !!!
       MESSAGE
 
@@ -37,8 +32,7 @@ module Reek
       def long_message
         format(LONG_TEMPLATE,
                message: message,
-               exception: cause.inspect,
-               original: cause.backtrace.join("\n\t"))
+               exception: cause.message)
       end
     end
   end
