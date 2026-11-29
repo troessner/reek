@@ -1,14 +1,13 @@
 # frozen_string_literal: true
 
-require_relative '../cli/silencer'
-Reek::CLI::Silencer.without_warnings { require 'parser' }
+require 'rubocop-ast'
 
 module Reek
   module AST
     # Base class for AST nodes extended with utility methods. Contains some
     # methods to ease the transition from Sexp to AST::Node.
     #
-    class Node < ::Parser::AST::Node
+    class Node < ::RuboCop::AST::Node
       # Struct representing the rules for the search performed by each_node method.
       NodeLookupRule = Struct.new(:target_types, :ignoring)
 
@@ -139,7 +138,7 @@ module Reek
       attr_reader :comments
 
       def each_sexp
-        children.each { |elem| yield elem if elem.is_a? ::Parser::AST::Node }
+        children.each { |elem| yield elem if elem.is_a? ::RuboCop::AST::Node }
       end
     end
   end

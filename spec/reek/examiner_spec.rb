@@ -220,9 +220,11 @@ RSpec.describe Reek::Examiner do
       expect { examiner.smells }.to raise_error(Reek::Errors::SyntaxError).with_message(/#{message}/)
     end
 
-    it 'shows the original exception class' do
+    it 'shows the original syntax error message' do
       expect { examiner.smells }.
-        to raise_error { expect(_1.long_message).to include('Parser::SyntaxError') }
+        to raise_error do |err|
+          expect(err.long_message).to include('string:1:3: error: unexpected')
+        end
     end
   end
 
