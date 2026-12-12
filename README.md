@@ -16,8 +16,8 @@
   - [Configuration file](#configuration-file)
     - [Configuration loading](#configuration-loading)
     - [Configuration options](#configuration-options)
+    - [Debugging trouble with the configuration](#debugging-trouble-with-the-configuration)
   - [Generating a 'todo' list](#generating-a-todo-list)
-  - [Beware of multiple configuration files](#beware-of-multiple-configuration-files)
   - [Source code comments](#source-code-comments)
 - [Usage](#usage)
 - [Developing Reek / Contributing](#developing-reek--contributing)
@@ -268,7 +268,7 @@ root directory; lastly, it checks your home directory.
 As soon as Reek detects a configuration file it stops searching
 immediately, meaning that from Reek's point of view there exists
 exactly one configuration file and one configuration, regardless
-of how many `*.reek` files you might have on your filesystem.
+of how many `.reek.yml` files you might have on your filesystem.
 
 #### Configuration options
 
