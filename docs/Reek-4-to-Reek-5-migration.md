@@ -73,7 +73,7 @@ In Reek 4 you could pass regular expressions to the `accept` or `reject` setting
 * [Uncommunicative Parameter Name](Uncommunicative-Parameter-Name.md)
 * [Uncommunicative Variable Name](Uncommunicative-Variable-Name.md)
 
-and to the `exclude` settings which are part of our [Basic Smell Options](docs/Basic-Smell-Options.md).
+and to the `exclude` settings which are part of our [Basic Smell Options](Basic-Smell-Options.md).
  
 This means that this configuration was perfectly valid:
 
@@ -136,7 +136,7 @@ invalid source files.
 ### API changes
 
 This is something that will only affect very advanced users. In case you have no idea what this might be about
-you can just skip it or check out our [Developer API](docs/API.md).
+you can just skip it or check out our [Developer API](API.md).
 
 #### Allow only detector names in configuration hash
 
