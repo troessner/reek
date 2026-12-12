@@ -79,9 +79,9 @@ in those changes as well.
 * Every detector should have a separate documentation page in /docs. You can
   take any arbitrary existing smell detector documentation page as template (since
   they all have the same structure already)
-* The detector should be listed under [Code Smells](docs/Code-Smells.md)
+* The detector should be listed under [Code Smells](Code-Smells.md)
 * Depending on what your detector does it might make sense to add it to other doc pages as
-  well e.g. [Simulated Polymorphism](docs/Simulated-Polymorphism.md)
+  well e.g. [Simulated Polymorphism](Simulated-Polymorphism.md)
 
 ### Rspec examples
 
@@ -131,7 +131,7 @@ the reek configuration file (usually named `.reek.yml` in the root of a project)
 The validation will warn reek users of missing or incorrectly defined configuration.
 
 If you add or modify a detector you will need to make sure that you update the 
-[schema](lib/reek/configuration/schema.rb) file. For help with the schema syntax
+[schema](../lib/reek/configuration/schema.rb) file. For help with the schema syntax
 you can refer to the [dry-schema documentation](https://dry-rb.org/gems/dry-schema).
 You can also take a look at the existing schema rules for they all look fairly
 similar.
