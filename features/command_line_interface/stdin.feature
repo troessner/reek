@@ -35,7 +35,7 @@ Feature: Reek reads from $stdin when no files are given
   Scenario: syntax error causes the source to be ignored
     When I pass "= invalid syntax =" to reek
     Then it succeeds
-    And it reports the error "Parser::SyntaxError: unexpected token tEQL"
+    And it reports the error "unexpected token"
 
   Scenario: providing a filename to use for the config to match against
     Given a file named "web_app/config.reek" with:

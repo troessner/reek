@@ -7,7 +7,6 @@
 require_relative '../lib/reek'
 require_relative '../lib/reek/cli/application'
 require_relative '../lib/reek/code_climate'
-Reek::CLI::Silencer.silently { require 'parser/current' }
 
 module CodeClimateReek
   # Map input coming from CodeClimate to Reek.
@@ -74,15 +73,6 @@ module CodeClimateReek
 
   # Override Reek::Source::SourceCode to use a parser version specified by the user
   module SourceCodeOverride
-    # override self.default_parser method
-    def default_parser
-      parser_class.new(Reek::AST::Builder.new).tap do |parser|
-        diagnostics = parser.diagnostics
-        diagnostics.all_errors_are_fatal = true
-        diagnostics.ignore_warnings      = true
-      end
-    end
-
     # config.json file will look like this:
     # {
     #   "include_paths":[
@@ -93,20 +83,14 @@ module CodeClimateReek
     #     "target_ruby_version": "3.1.0"
     #   }
     # }
-    def parser_class
+    def parse
       # convert an X.Y.Z version number to an XY two digit number
       requested_version = CodeClimateToReek.new.target_ruby_version
-      return Parser::CurrentRuby if requested_version.nil?
+      requested_version ||= RUBY_VERSION
 
-      version_number = Gem::Version.new(requested_version).segments[0..1].join
-
-      begin
-        Reek::CLI::Silencer.silently { require "parser/ruby#{version_number}" }
-        Module.const_get("Parser::Ruby#{version_number}")
-      rescue LoadError, NameError
-        # use Parser::CurrentRuby when an invalid version number is provided
-        Parser::CurrentRuby
-      end
+      prc = RuboCop::AST::ProcessedSource.new code, requested_version.to_f, origin
+      process_diagnostics(prc)
+      TreeDresser.new.dress(prc.ast, prc.ast_with_comments) || AST::Node.new(:empty)
     end
   end
 end
