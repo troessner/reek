@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative 'base_detector'
+require 'rubocop-ast'
 
 module Reek
   module SmellDetectors
@@ -10,6 +11,9 @@ module Reek
     # that does not define them in its initialize method.
     #
     class InstanceVariableAssumption < BaseDetector
+      GUARDED_RETURN = RuboCop::AST::NodePattern.new('^^(if (:defined? (ivar _name)) (return (ivar _name)) nil?)')
+      private_constant :GUARDED_RETURN
+
       def self.contexts
         [:class]
       end
@@ -53,9 +57,8 @@ module Reek
       end
 
       def variables_from_context
-        method_expressions.map do |method|
-          method.each_node(:ivar, [:or_asgn]).map(&:name)
-        end.flatten
+        reads = method_expressions.flat_map { |method| method.each_node(:ivar, [:or_asgn]).to_a }
+        reads.reject { |node| GUARDED_RETURN.match(node) }.map(&:name)
       end
     end
   end
