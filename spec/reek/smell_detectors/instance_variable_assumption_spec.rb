@@ -62,6 +62,32 @@ RSpec.describe Reek::SmellDetectors::InstanceVariableAssumption do
     expect(src).not_to reek_of(:InstanceVariableAssumption)
   end
 
+  it 'does not report a memoized value returned only if defined' do
+    src = <<-RUBY
+      class Alfa
+        def bravo
+          return @charlie if defined? @charlie
+          @charlie = nil
+        end
+      end
+    RUBY
+
+    expect(src).not_to reek_of(:InstanceVariableAssumption)
+  end
+
+  it 'reports an unguarded read of the same variable' do
+    src = <<-RUBY
+      class Alfa
+        def bravo
+          return @charlie if defined?(@charlie)
+          @charlie
+        end
+      end
+    RUBY
+
+    expect(src).to reek_of(:InstanceVariableAssumption, assumption: '@charlie')
+  end
+
   it 'reports variable even if others are initialized' do
     src = <<-RUBY
       class Alfa
