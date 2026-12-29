@@ -190,7 +190,7 @@ Feature: Basic smell detection
       UnusedParameters: OptionParser::Completion#convert has unused parameter 'opt'
       UnusedParameters: OptionParser::Switch::NoArgument#parse has unused parameter 'argv'
       UnusedParameters: OptionParser::Switch::OptionalArgument#parse has unused parameter 'argv'
-    redcloth.rb -- 110 warnings:
+    redcloth.rb -- 108 warnings:
       Attribute: RedCloth#filter_html is a writable attribute
       Attribute: RedCloth#filter_styles is a writable attribute
       Attribute: RedCloth#hard_breaks is a writable attribute
@@ -241,10 +241,8 @@ Feature: Basic smell detection
       NestedIterators: RedCloth#clean_html contains iterators nested 2 deep
       NestedIterators: RedCloth#inline contains iterators nested 2 deep
       NestedIterators: RedCloth#inline_textile_span contains iterators nested 2 deep
-      RepeatedConditional: RedCloth tests 'atts' at least 6 times
       RepeatedConditional: RedCloth tests 'codepre.zero?' at least 3 times
       RepeatedConditional: RedCloth tests 'href' at least 3 times
-      RepeatedConditional: RedCloth tests 'title' at least 4 times
       SubclassedFromCoreClass: RedCloth inherits from core class 'String'
       TooManyConstants: RedCloth has 45 constants
       TooManyMethods: RedCloth has at least 44 methods
@@ -301,5 +299,5 @@ Feature: Basic smell detection
       UtilityFunction: RedCloth#lT doesn't depend on instance state (maybe move it to another class?)
       UtilityFunction: RedCloth#no_textile doesn't depend on instance state (maybe move it to another class?)
       UtilityFunction: RedCloth#v_align doesn't depend on instance state (maybe move it to another class?)
-    287 total warnings
+    285 total warnings
     """
