@@ -24,6 +24,19 @@ module Reek
 
       # Represents a smell as a GitHub Workflow command.
       class WorkflowCommand
+        # Characters that must be escaped in GitHub Workflow commands,
+        # mapped to their escaped representation.
+        # See https://github.com/actions/toolkit/issues/301.
+        ESCAPES = {
+          '%'  => '%25',
+          "\r" => '%0D',
+          "\n" => '%0A',
+          ':'  => '%3A',
+          ','  => '%2C'
+        }.freeze
+
+        ESCAPE_PATTERN = /[#{ESCAPES.keys.map { |char| Regexp.escape(char) }.join}]/
+
         def initialize(smell)
           @smell = smell
         end
@@ -47,7 +60,7 @@ module Reek
         end
 
         def message
-          @smell.base_message.gsub('%', '%25').gsub("\r", '%0D').gsub("\n", '%0A')
+          @smell.base_message.gsub(ESCAPE_PATTERN, ESCAPES)
         end
       end
     end
