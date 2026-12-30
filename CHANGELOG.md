@@ -1,5 +1,45 @@
 # Change log
 
+## 6.7.0 (2026-12-30)
+
+### Features and bugfixes
+
+* Support Ruby 4.0 syntax via rubocop-ast ([#1852] by [mvz])
+* Accept instance variables guarded by 'defined?' ([#1856] by [JohnAdib])
+* Fix GithubReport escaping to cover all required escapes ([#1861] by [mvz])
+* Escape smell properties when rendering in HTML report ([#1862] by [mvz])
+
+### Dependencies
+
+* Upgrade Aruba to version 3.0 ([#1847] by [mvz])
+* Support Ruby 4.1 ([#1855] by [mvz])
+
+### Documentation
+
+* Fix dead Rake::FileList link in the Rake task docs ([#1850] by [farisbasha])
+* Repair handbook links for detector authors and upgrading users
+  ([#1853] by [dchaudhari7177])
+
+### Internal
+
+* Make report classes easier to debug ([#1859] by [mvz])
+* Avoid conflict between let definition and matcher ([#1860] by [mvz])
+
+[JohnAdib]: https://github.com/JohnAdib
+[dchaudhari7177]: https://github.com/dchaudhari7177
+[farisbasha]: https://github.com/farisbasha
+
+[#1847]: https://github.com/troessner/reek/pull/1847
+[#1850]: https://github.com/troessner/reek/pull/1850
+[#1852]: https://github.com/troessner/reek/pull/1852
+[#1853]: https://github.com/troessner/reek/pull/1853
+[#1855]: https://github.com/troessner/reek/pull/1855
+[#1856]: https://github.com/troessner/reek/pull/1856
+[#1859]: https://github.com/troessner/reek/pull/1859
+[#1860]: https://github.com/troessner/reek/pull/1860
+[#1861]: https://github.com/troessner/reek/pull/1861
+[#1862]: https://github.com/troessner/reek/pull/1862
+
 ## 6.6.0 (2026-10-02)
 
 ### Bugfixes
