@@ -8,8 +8,8 @@ require 'yaml'
 require 'stringio'
 
 RSpec.describe Reek::Report::YAMLReport do
-  let(:output) { StringIO.new }
-  let(:instance) { described_class.new(out_stream: output) }
+  let(:out) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: out) }
   let(:examiner) { Reek::Examiner.new(source) }
 
   before do
@@ -21,8 +21,8 @@ RSpec.describe Reek::Report::YAMLReport do
 
     it 'prints empty yaml' do
       instance.show
-      output.rewind
-      expect(output.string).to eq "--- []\n"
+      out.rewind
+      expect(out.string).to eq "--- []\n"
     end
   end
 
@@ -31,8 +31,8 @@ RSpec.describe Reek::Report::YAMLReport do
 
     it 'prints smells as yaml' do
       instance.show
-      output.rewind
-      result = YAML.safe_load(output.read)
+      out.rewind
+      result = YAML.safe_load(out.read)
       expected = YAML.safe_load <<~YAML
         ---
         - context:        "simple"

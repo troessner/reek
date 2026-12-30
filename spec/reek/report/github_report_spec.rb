@@ -5,8 +5,8 @@ require_lib 'reek/examiner'
 require_lib 'reek/report/json_report'
 
 RSpec.describe Reek::Report::GithubReport do
-  let(:output) { StringIO.new }
-  let(:instance) { described_class.new(out_stream: output) }
+  let(:out) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: out) }
 
   let(:examiner) do
     Reek::Examiner.new(source)
@@ -20,8 +20,8 @@ RSpec.describe Reek::Report::GithubReport do
     it 'prints empty string' do
       instance.add_examiner(examiner)
       instance.show
-      output.rewind
-      expect(output.string).to be_empty
+      out.rewind
+      expect(out.string).to be_empty
     end
   end
 
@@ -37,8 +37,8 @@ RSpec.describe Reek::Report::GithubReport do
     it 'prints smells as GitHub Workflow commands' do
       instance.add_examiner(examiner)
       instance.show
-      output.rewind
-      expect(output.string).to eq <<~TEXT
+      out.rewind
+      expect(out.string).to eq <<~TEXT
         ::warning file=string,line=1::UncommunicativeParameterName: simple has the parameter name 'a'
         ::warning file=string,line=1::UtilityFunction: simple doesn't depend on instance state (maybe move it to another class?)
       TEXT
