@@ -45,14 +45,11 @@ module Reek
       # Checks the given class for multiple identical conditional tests.
       #
       # @return [Array<SmellWarning>]
-      #
-      # @quality :reek:DuplicateMethodCall { max_calls: 2 }
       def sniff
-        conditional_counts.select do |_key, lines|
-          lines.length > max_identical_ifs
-        end.map do |key, lines|
+        repeated_conditions.map do |group|
+          lines = group.map(&:line)
           occurs = lines.length
-          expression = key.format_to_ruby
+          expression = group.first.format_to_ruby
           smell_warning(
             lines: lines,
             message: "tests '#{expression}' at least #{occurs} times",
@@ -66,22 +63,18 @@ module Reek
         @max_identical_ifs ||= value(MAX_IDENTICAL_IFS_KEY, context)
       end
 
-      #
-      # Returns a Hash listing all of the conditional expressions in
-      # the given syntax tree together with the number of times each
-      # occurs. Ignores nested classes and modules.
-      #
-      # @quality :reek:TooManyStatements { max_statements: 9 }
-      def conditional_counts
-        result = Hash.new { |hash, key| hash[key] = [] }
-        collector = proc do |node|
-          next unless (condition = node.condition)
-          next if condition == BLOCK_GIVEN_CONDITION
+      def repeated_conditions
+        conditions.group_by do |condition|
+          # Local variable nodes compare equal by name, even in different methods.
+          scope = condition.each_ancestor(:def, :defs).first&.source_range if condition.lvar_type?
+          [condition, scope]
+        end.values.select { |group| group.length > max_identical_ifs }
+      end
 
-          result[condition].push(condition.line)
-        end
-        [:if, :case].each { |stmt| context.local_nodes(stmt, &collector) }
-        result
+      def conditions
+        [:if, :case].flat_map do |type|
+          context.local_nodes(type).filter_map(&:condition)
+        end.reject { |condition| condition == BLOCK_GIVEN_CONDITION }
       end
     end
   end
