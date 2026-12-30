@@ -17,6 +17,14 @@ module Reek
         template_path = Pathname.new("#{__dir__}/html_report/html_report.html.erb")
         out_stream.puts ERB.new(template_path.read).result(binding)
       end
+
+      private
+
+      # @quality :reek:UtilityFunction
+      # @quality :reek:UncommunicativeMethodName
+      def h(value)
+        ERB::Util.html_escape(value)
+      end
     end
   end
 end

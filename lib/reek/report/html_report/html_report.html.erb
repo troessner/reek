@@ -89,11 +89,11 @@
           <div class="list-item">
             <div class="content">
               <div class="heading">
-                <strong><%= smell.context %></strong> <%= smell.message %> (<%= smell.smell_type %>)
+                <strong><%= h smell.context %></strong> <%= h smell.message %> (<%= h smell.smell_type %>)
               </div>
               <small class="text-muted pull-right">Line <%= smell.lines %></small>
               <p>
-              <small><%= smell.source %></small>
+              <small><%= h smell.source %></small>
               </p>
             </div>
           </div>
