@@ -5,7 +5,8 @@ require_lib 'reek/examiner'
 require_lib 'reek/report/html_report'
 
 RSpec.describe Reek::Report::HTMLReport do
-  let(:instance) { described_class.new }
+  let(:output) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: output) }
 
   context 'with an empty source' do
     let(:examiner) { Reek::Examiner.new('') }
@@ -15,7 +16,9 @@ RSpec.describe Reek::Report::HTMLReport do
     end
 
     it 'has the text 0 total warnings' do
-      expect { instance.show }.to output(/0 total warnings/).to_stdout
+      instance.show
+      output.rewind
+      expect(output.string).to include '0 total warnings'
     end
   end
 end

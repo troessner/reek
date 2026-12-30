@@ -8,8 +8,8 @@ require 'json'
 require 'stringio'
 
 RSpec.describe Reek::CodeClimate::CodeClimateReport do
-  let(:options) { {} }
-  let(:instance) { described_class.new(**options) }
+  let(:output) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: output) }
   let(:examiner) { Reek::Examiner.new(source) }
 
   before do
@@ -20,7 +20,9 @@ RSpec.describe Reek::CodeClimate::CodeClimateReport do
     let(:source) { '' }
 
     it 'prints an empty string' do
-      expect { instance.show }.not_to output.to_stdout
+      instance.show
+      output.rewind
+      expect(output.string).to be_empty
     end
   end
 
@@ -52,7 +54,9 @@ RSpec.describe Reek::CodeClimate::CodeClimateReport do
         "fingerprint":"db456db7cb344bb5a98b8fc54a2f382e"}\u0000
       HERE
 
-      expect { instance.show }.to output(expected).to_stdout
+      instance.show
+      output.rewind
+      expect(output.string).to eq expected
     end
   end
 end

@@ -11,8 +11,8 @@ module Reek
     # @public
     #
     class JSONReport < BaseReport
-      def show(out = $stdout)
-        out.print ::JSON.generate smells.map(&:yaml_hash)
+      def show
+        out_stream.print ::JSON.generate smells.map(&:yaml_hash)
       end
     end
   end

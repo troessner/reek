@@ -8,7 +8,8 @@ require_lib 'reek/report/simple_warning_formatter'
 require 'rainbow'
 
 RSpec.describe Reek::Report::TextReport do
-  let(:instance) { described_class.new }
+  let(:output) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: output) }
 
   context 'with a single empty source' do
     before do
@@ -16,7 +17,9 @@ RSpec.describe Reek::Report::TextReport do
     end
 
     it 'has an empty quiet_report' do
-      expect { instance.show }.not_to output.to_stdout
+      instance.show
+      output.rewind
+      expect(output.string).to be_empty
     end
   end
 
@@ -32,7 +35,9 @@ RSpec.describe Reek::Report::TextReport do
       end
 
       it 'shows total of 0 warnings' do
-        expect { instance.show }.to output(/0 total warnings\n\Z/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to end_with "0 total warnings\n"
       end
     end
 
@@ -42,7 +47,9 @@ RSpec.describe Reek::Report::TextReport do
       end
 
       it 'has a footer in color' do
-        expect { instance.show }.to output(/\e\[32m0 total warnings\n\e\[0m\Z/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to end_with "\e[32m0 total warnings\n\e[0m"
       end
     end
   end
@@ -59,16 +66,23 @@ RSpec.describe Reek::Report::TextReport do
       end
 
       it 'has a heading' do
-        expect { instance.show }.to output(/string -- 2 warnings/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to include 'string -- 2 warnings'
       end
 
       it 'mentions every smell name' do
-        matcher = include('UncommunicativeParameterName').and include('UtilityFunction')
-        expect { instance.show }.to output(matcher).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).
+          to include('UncommunicativeParameterName').
+          and include('UtilityFunction')
       end
 
       it 'shows total number of warnings' do
-        expect { instance.show }.to output(/4 total warnings\n\Z/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to end_with "4 total warnings\n"
       end
     end
 
@@ -78,13 +92,15 @@ RSpec.describe Reek::Report::TextReport do
       end
 
       it 'has a header in color' do
-        expect { instance.show }.
-          to output(/\A\e\[36mstring -- \e\[0m\e\[33m2 warning\e\[0m\e\[33ms\e\[0m/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to start_with "\e[36mstring -- \e[0m\e[33m2 warning\e[0m\e[33ms\e[0m"
       end
 
       it 'shows total number of warnings in color' do
-        expect { instance.show }.
-          to output(/\e\[31m4 total warnings\n\e\[0m\Z/).to_stdout
+        instance.show
+        output.rewind
+        expect(output.string).to end_with "\e[31m4 total warnings\n\e[0m"
       end
     end
   end

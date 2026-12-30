@@ -14,19 +14,19 @@ module Reek
       def initialize(**args)
         super
 
-        print progress_formatter.header
+        out_stream.print progress_formatter.header
       end
 
       # @public
       def add_examiner(examiner)
-        print progress_formatter.progress examiner
+        out_stream.print progress_formatter.progress examiner
         super
       end
 
       # @public
       def show
         sort_examiners if smells?
-        print progress_formatter.footer
+        out_stream.print progress_formatter.footer
         display_summary
         display_total_smell_count
       end
@@ -38,13 +38,13 @@ module Reek
       end
 
       def display_summary
-        smell_summaries.each { |smell| puts smell }
+        smell_summaries.each { |smell| out_stream.puts smell }
       end
 
       def display_total_smell_count
         return unless examiners.size > 1
 
-        print total_smell_count_message
+        out_stream.print total_smell_count_message
       end
 
       def summarize_single_examiner(examiner)

@@ -10,8 +10,8 @@ module Reek
     # @public
     #
     class GithubReport < BaseReport
-      def show(out = $stdout)
-        out.print(workflow_commands.join)
+      def show
+        out_stream.print(workflow_commands.join)
       end
 
       private

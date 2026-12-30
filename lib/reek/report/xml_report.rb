@@ -14,8 +14,8 @@ module Reek
 
       # @public
       def show
-        document.write output: $stdout, indent: 2
-        $stdout.puts
+        document.write output: out_stream, indent: 2
+        out_stream.puts
       end
 
       private
