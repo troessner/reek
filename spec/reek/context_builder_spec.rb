@@ -326,6 +326,22 @@ RSpec.describe Reek::ContextBuilder do
       end
     end
 
+    it 'does not mark later instance methods when using an attribute modifier' do
+      code = <<-RUBY
+        class Foo
+          private attr_reader :bar
+
+          def baz
+          end
+        end
+      RUBY
+
+      root = context_tree_for(code)
+      module_context = root.children.first
+      method_contexts = module_context.children
+      expect(method_contexts[0].visibility).to eq :public
+    end
+
     it 'does not mark class methods with instance visibility' do
       code = <<-RUBY
         class Foo

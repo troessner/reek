@@ -23,12 +23,12 @@ module Reek
       def track_visibility(children:, visibility:, names:)
         return unless VISIBILITY_MODIFIERS.include? visibility
 
-        if names.any?
+        if names.empty?
+          self.tracked_visibility = visibility
+        else
           children.each do |child|
             child.visibility = visibility if names.include?(child.name)
           end
-        else
-          self.tracked_visibility = visibility
         end
       end
 

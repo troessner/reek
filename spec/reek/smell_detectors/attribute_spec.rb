@@ -132,6 +132,17 @@ RSpec.describe Reek::SmellDetectors::Attribute do
       expect(src).not_to reek_of(:Attribute)
     end
 
+    it 'records attributes defined after an attribute with a private modifier' do
+      src = <<-RUBY
+        class Alfa
+          private attr_accessor :bravo
+          attr_accessor :charlie
+        end
+      RUBY
+
+      expect(src).to reek_of(:Attribute, context: 'Alfa#charlie')
+    end
+
     it 'records attr_writer defined in public section' do
       src = <<-RUBY
         class Alfa
