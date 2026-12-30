@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
+require 'tmpdir'
 require_relative '../../spec_helper'
 require_lib 'reek/cli/application'
+require_lib 'reek/cli/silencer'
 
 RSpec.describe Reek::CLI::Application do
   describe '#initialize' do

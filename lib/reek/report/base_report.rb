@@ -25,13 +25,15 @@ module Reek
       def initialize(heading_formatter: QuietHeadingFormatter,
                      sort_by_issue_count: false,
                      warning_formatter: SimpleWarningFormatter.new,
-                     progress_formatter: ProgressFormatter::Quiet.new(0))
+                     progress_formatter: ProgressFormatter::Quiet.new(0),
+                     out_stream: $stdout)
         @examiners           = []
         @heading_formatter   = heading_formatter.new
         @progress_formatter  = progress_formatter
         @sort_by_issue_count = sort_by_issue_count
         @total_smell_count   = 0
         @warning_formatter   = warning_formatter
+        @out_stream          = out_stream
       end
 
       # Add Examiner to report on. The report will output results for all
@@ -68,7 +70,8 @@ module Reek
       private
 
       attr_reader :examiners, :heading_formatter,
-                  :sort_by_issue_count, :warning_formatter, :progress_formatter
+                  :sort_by_issue_count, :warning_formatter, :progress_formatter,
+                  :out_stream
     end
   end
 end

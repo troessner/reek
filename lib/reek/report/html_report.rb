@@ -15,7 +15,7 @@ module Reek
       # @public
       def show
         template_path = Pathname.new("#{__dir__}/html_report/html_report.html.erb")
-        puts ERB.new(template_path.read).result(binding)
+        out_stream.puts ERB.new(template_path.read).result(binding)
       end
     end
   end

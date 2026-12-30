@@ -11,8 +11,8 @@ module Reek
     # @public
     #
     class YAMLReport < BaseReport
-      def show(out = $stdout)
-        out.print smells.map(&:yaml_hash).to_yaml
+      def show
+        out_stream.print smells.map(&:yaml_hash).to_yaml
       end
     end
   end

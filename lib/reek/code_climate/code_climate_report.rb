@@ -11,9 +11,9 @@ module Reek
     # JSON with empty array for 0 smells
     #
     class CodeClimateReport < Report::BaseReport
-      def show(out = $stdout)
+      def show
         smells.map do |smell|
-          out.print CodeClimateFormatter.new(smell).render
+          out_stream.print CodeClimateFormatter.new(smell).render
         end
       end
     end

@@ -8,8 +8,8 @@ require 'json'
 require 'stringio'
 
 RSpec.describe Reek::Report::JSONReport do
-  let(:options) { {} }
-  let(:instance) { described_class.new(**options) }
+  let(:output) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: output) }
   let(:examiner) { Reek::Examiner.new(source) }
 
   before do
@@ -20,7 +20,9 @@ RSpec.describe Reek::Report::JSONReport do
     let(:source) { '' }
 
     it 'prints empty json' do
-      expect { instance.show }.to output(/^\[\]$/).to_stdout
+      instance.show
+      output.rewind
+      expect(output.string).to eq '[]'
     end
   end
 
@@ -28,10 +30,9 @@ RSpec.describe Reek::Report::JSONReport do
     let(:source) { 'def simple(a) a[3] end' }
 
     it 'prints smells as json' do
-      out = StringIO.new
-      instance.show(out)
-      out.rewind
-      result = JSON.parse(out.read)
+      instance.show
+      output.rewind
+      result = JSON.parse(output.string)
       expected = JSON.parse <<-RUBY
         [
           {
