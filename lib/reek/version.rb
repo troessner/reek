@@ -8,6 +8,6 @@ module Reek
   # @public
   module Version
     # @public
-    STRING = '6.6.0'
+    STRING = '6.7.0'
   end
 end
