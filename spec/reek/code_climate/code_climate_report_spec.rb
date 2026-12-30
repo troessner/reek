@@ -8,8 +8,8 @@ require 'json'
 require 'stringio'
 
 RSpec.describe Reek::CodeClimate::CodeClimateReport do
-  let(:output) { StringIO.new }
-  let(:instance) { described_class.new(out_stream: output) }
+  let(:out) { StringIO.new }
+  let(:instance) { described_class.new(out_stream: out) }
   let(:examiner) { Reek::Examiner.new(source) }
 
   before do
@@ -21,8 +21,8 @@ RSpec.describe Reek::CodeClimate::CodeClimateReport do
 
     it 'prints an empty string' do
       instance.show
-      output.rewind
-      expect(output.string).to be_empty
+      out.rewind
+      expect(out.string).to be_empty
     end
   end
 
@@ -55,8 +55,8 @@ RSpec.describe Reek::CodeClimate::CodeClimateReport do
       HERE
 
       instance.show
-      output.rewind
-      expect(output.string).to eq expected
+      out.rewind
+      expect(out.string).to eq expected
     end
   end
 end
