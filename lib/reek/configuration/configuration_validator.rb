@@ -22,12 +22,13 @@ module Reek
         Reek::SmellDetectors.const_get key
       end
 
-      def with_valid_directory(path)
+      def with_valid_directory(path, base_dir = nil)
         directory = Pathname.new path.to_s.chomp('/')
-        if directory.file?
+        if File.file?(base_dir ? base_dir.join(directory) : directory)
           raise Errors::ConfigFileError,
                 "`#{directory}` is supposed to be a directory but is a file"
         end
+        directory = directory.relative_path_from(base_dir) if base_dir && directory.absolute?
         yield directory if block_given?
       end
     end

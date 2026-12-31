@@ -14,11 +14,13 @@ module Reek
       #
       # @param source_via [String] the source of the code inspected
       #
+      # @param base_dir [Pathname, nil] directory of an inherited project configuration
       # @return [Hash | nil] the configuration for the source or nil
-      def directive_for(source_via)
+      def directive_for(source_via, base_dir = nil)
         return unless source_via
 
         source_base_dir = Pathname.new(source_via).dirname
+        source_base_dir = source_base_dir.expand_path.relative_path_from(base_dir) if base_dir
         hit = best_match_for source_base_dir
         self[hit]
       end
@@ -31,13 +33,14 @@ module Reek
       #    "samples/three_clean_files" => {:Attribute=>{:enabled=>true}}
       #   }
       #
+      # @param base_dir [Pathname, nil] directory of an inherited project configuration
       # @return [self]
       #
       # @quality :reek:NestedIterators { max_allowed_nesting: 3 }
       # @quality :reek:TooManyStatements { max_statements: 6 }
-      def add(directory_config)
+      def add(directory_config, base_dir = nil)
         directory_config.each do |path, detector_config|
-          with_valid_directory(path) do |directory|
+          with_valid_directory(path, base_dir) do |directory|
             self[directory] = detector_config.each_with_object({}) do |(key, value), hash|
               abort(error_message_for_invalid_smell_type(key)) unless smell_type?(key)
               hash[key_to_smell_detector(key)] = value
