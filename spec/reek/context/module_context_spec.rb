@@ -29,6 +29,23 @@ RSpec.describe Reek::Context::ModuleContext do
         class Inside; end; end').not_to reek
   end
 
+  it 'keeps private methods of a named class but excludes those of a nested anonymous class' do
+    src = <<-RUBY
+      Alfa = Class.new do
+        private
+        def bravo; end
+
+        Class.new do
+          private
+          def charlie; end
+        end
+      end
+    RUBY
+    context = Reek::ContextBuilder.new(syntax_tree(src)).context_tree.children.first
+
+    expect(context.defined_instance_methods(visibility: :private).map(&:name)).to eq [:bravo]
+  end
+
   describe '#track_visibility' do
     let(:main_exp) { instance_double(Reek::AST::Node) }
     let(:first_def) { instance_double(Reek::AST::SexpExtensions::DefNode, name: :foo) }

@@ -9,6 +9,10 @@ module Reek
           children.first
         end
 
+        def defines_module?
+          call.type == :send && call.module_creation_call?
+        end
+
         def args
           children[1]
         end
