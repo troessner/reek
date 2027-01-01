@@ -8,6 +8,11 @@ module Reek
     # A context wrapper for any class found in a syntax tree.
     #
     class ClassContext < ModuleContext
+      def full_name
+        return super unless exp.type == :block
+
+        [parent.full_name, '(anonymous class)'].reject(&:empty?).join('::')
+      end
     end
   end
 end

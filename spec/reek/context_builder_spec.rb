@@ -42,6 +42,28 @@ RSpec.describe Reek::ContextBuilder do
       end
     end
 
+    it 'builds a separate context for an anonymous class' do
+      src = <<-RUBY
+        class Alfa
+          Class.new do
+            private
+            def bravo; end
+          end
+
+          def charlie; end
+        end
+      RUBY
+      outer = described_class.new(syntax_tree(src)).context_tree.children.first
+      inner, sibling = outer.children
+
+      aggregate_failures do
+        expect(inner).to be_a(Reek::Context::ClassContext)
+        expect(inner.children.first.full_name).to eq 'Alfa::(anonymous class)#bravo'
+        expect(sibling.name).to eq :charlie
+        expect(sibling.visibility).to eq :public
+      end
+    end
+
     it 'creates the proper context for all kinds of singleton methods' do
       src = <<-RUBY
         class Car

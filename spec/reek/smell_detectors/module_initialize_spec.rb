@@ -66,6 +66,44 @@ RSpec.describe Reek::SmellDetectors::ModuleInitialize do
     expect(src).not_to reek_of(:ModuleInitialize)
   end
 
+  it 'ignores an anonymous class defined inside a helper block' do
+    src = <<-RUBY
+      module Alfa
+        RSpec.describe Bravo do
+          let(:charlie) do
+            Class.new do
+              def initialize; end
+            end
+          end
+        end
+      end
+    RUBY
+
+    expect(src).not_to reek_of(:ModuleInitialize)
+  end
+
+  it 'ignores an anonymous class passed to a method' do
+    src = <<-RUBY
+      module Alfa
+        bravo Class.new { def initialize; end }
+      end
+    RUBY
+
+    expect(src).not_to reek_of(:ModuleInitialize)
+  end
+
+  it 'reports an initializer when the block belongs to the outer call' do
+    src = <<-RUBY
+      module Alfa
+        bravo Class.new do
+          def initialize; end
+        end
+      end
+    RUBY
+
+    expect(src).to reek_of(:ModuleInitialize)
+  end
+
   it 'reports nothing for a method named initialize in a nested Data class' do
     src = <<-RUBY
       module Alfa
