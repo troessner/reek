@@ -39,9 +39,8 @@ module Reek
         file = ConfigurationFileFinder.find
         return default unless file
 
-        directory = file.dirname
-        # Home and explicit configurations remain relative to the working directory.
-        base_dir = directory unless directory == Pathname.new(Dir.home) || directory == Pathname.pwd
+        base_dir = file.dirname
+        base_dir = Pathname.pwd if base_dir == Pathname.new(Dir.home)
         new(values: ConfigurationFileFinder.load_from_file(file), base_dir: base_dir)
       end
 
@@ -90,7 +89,7 @@ module Reek
         end
       end
 
-      def initialize(values: {}, base_dir: nil)
+      def initialize(values: {}, base_dir: Pathname.pwd)
         @base_dir = base_dir
         load_values(values)
       end

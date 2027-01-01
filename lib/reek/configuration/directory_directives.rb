@@ -14,15 +14,13 @@ module Reek
       #
       # @param source_via [String] the source of the code inspected
       #
-      # @param base_dir [Pathname, nil] directory of an inherited project configuration
+      # @param base_dir [Pathname] base directory for relative paths
       # @return [Hash | nil] the configuration for the source or nil
-      def directive_for(source_via, base_dir = nil)
+      def directive_for(source_via, base_dir)
         return unless source_via
 
-        source_base_dir = Pathname.new(source_via).dirname
-        source_base_dir = source_base_dir.expand_path.relative_path_from(base_dir) if base_dir
-        hit = best_match_for source_base_dir
-        self[hit]
+        source_base_dir = Pathname.new(source_via).expand_path.dirname
+        self[best_match_for(source_base_dir.relative_path_from(base_dir))]
       end
 
       # Adds a directive and returns self.
@@ -33,12 +31,12 @@ module Reek
       #    "samples/three_clean_files" => {:Attribute=>{:enabled=>true}}
       #   }
       #
-      # @param base_dir [Pathname, nil] directory of an inherited project configuration
+      # @param base_dir [Pathname] base directory for relative paths
       # @return [self]
       #
       # @quality :reek:NestedIterators { max_allowed_nesting: 3 }
       # @quality :reek:TooManyStatements { max_statements: 6 }
-      def add(directory_config, base_dir = nil)
+      def add(directory_config, base_dir)
         directory_config.each do |path, detector_config|
           with_valid_directory(path, base_dir) do |directory|
             self[directory] = detector_config.each_with_object({}) do |(key, value), hash|
@@ -52,13 +50,9 @@ module Reek
 
       private
 
-      # @quality :reek:DuplicateMethodCall { max_calls: 2 }
-      # @quality :reek:FeatureEnvy
       def best_match_for(source_base_dir)
         keys.
-          select do |pathname|
-            match?(source_base_dir, pathname) || match?(source_base_dir, pathname.expand_path)
-          end.
+          select { |pathname| match?(source_base_dir, pathname) }.
           max_by { |pathname| pathname.to_s.length }
       end
 
