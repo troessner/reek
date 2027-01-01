@@ -79,9 +79,7 @@ module Reek
     # Handles `module` and `class` nodes.
     #
     def process_module(exp, _parent)
-      inside_new_context(Context::ModuleContext, exp) do
-        process(exp)
-      end
+      inside_new_context(Context::ModuleContext, exp)
     end
 
     alias process_class process_module
@@ -94,9 +92,7 @@ module Reek
     #   end
     #
     def process_sclass(exp, _parent)
-      inside_new_context(Context::GhostContext, exp) do
-        process(exp)
-      end
+      inside_new_context(Context::GhostContext, exp)
     end
 
     # Handles `casgn` ("class assign") nodes.
@@ -264,13 +260,14 @@ module Reek
     #
     # Counts non-empty blocks as one statement.
     #
-    # A refinement block is handled differently and causes a RefinementContext
-    # to be opened.
+    # A class assigned to a constant already has a context from process_casgn.
     #
     def process_block(exp, _parent)
       increase_statement_count_by(exp.block)
       if exp.call.name == :refine
-        handle_refinement_block(exp)
+        inside_new_context(Context::RefinementContext, exp)
+      elsif exp.anonymous_class?
+        handle_anonymous_class(exp)
       else
         process(exp)
       end
@@ -488,7 +485,7 @@ module Reek
     end
 
     # Stores a reference to the current context, creates a nested new one,
-    # yields to the given block and then restores the previous context.
+    # processes its expression or yields, then restores the previous context.
     #
     # @param klass [Context::*Context] context class
     # @param args arguments for the class initializer
@@ -498,7 +495,7 @@ module Reek
       new_context = append_new_context(klass, *)
 
       orig, self.current_context = current_context, new_context
-      yield
+      block_given? ? yield : process(new_context.exp)
       self.current_context = orig
     end
 
@@ -516,9 +513,10 @@ module Reek
       end
     end
 
-    def handle_refinement_block(exp)
-      inside_new_context(Context::RefinementContext, exp) do
-        process(exp)
+    def handle_anonymous_class(exp)
+      build(exp.call, exp)
+      inside_new_context(Context::ClassContext, exp) do
+        [exp.args, exp.block].compact.each { |child| build(child, exp) }
       end
     end
 

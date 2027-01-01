@@ -44,10 +44,9 @@ module Reek
       end
 
       def defined_instance_methods(visibility: :any)
-        methods = instance_method_children.reject { |child| inside_anonymous_class?(child) }
-        return methods if visibility == :any
+        return instance_method_children if visibility == :any
 
-        methods.select { |child| child.visibility == visibility }
+        instance_method_children.select { |child| child.visibility == visibility }
       end
 
       def instance_method_calls
@@ -101,17 +100,6 @@ module Reek
 
       def instance_method_children
         children.select(&:instance_method?)
-      end
-
-      def inside_anonymous_class?(child)
-        # For a named class such as Alfa = Class.new { ... }, the block is
-        # the class body itself. Stop before checking that block.
-        boundary = exp.type == :casgn ? exp.value : exp
-        child.exp.each_ancestor.any? do |node|
-          break false if node.equal?(boundary)
-
-          node.type == :block && node.defines_module?
-        end
       end
 
       def singleton_method_children

@@ -9,8 +9,8 @@ module Reek
           children.first
         end
 
-        def defines_module?
-          call.type == :send && call.module_creation_call?
+        def anonymous_class?
+          call.type == :send && call.module_creation_call? && parent&.type != :casgn
         end
 
         def args
