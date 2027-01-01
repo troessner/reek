@@ -74,6 +74,16 @@ RSpec.describe Reek::Configuration::AppConfiguration do
       end
     end
 
+    it 'resolves directory rules from the working directory where the configuration was created' do
+      config = described_class.from_hash(
+        'directories' => { 'lib' => { 'IrresponsibleModule' => { 'enabled' => false } } })
+      Dir.mkdir('lib')
+
+      Dir.chdir('lib') do
+        expect(config.directive_for('alfa.rb')).to eq(expected_default_directive)
+      end
+    end
+
     describe '#from_hash' do
       before do
         FileUtils.touch expected_exclude_file_names

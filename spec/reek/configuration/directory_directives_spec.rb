@@ -18,13 +18,18 @@ RSpec.describe Reek::Configuration::DirectoryDirectives do
 
     context 'when our source is in a directory for which we have a directive' do
       it 'returns the corresponding directive' do
-        expect(directives.directive_for(source_via)).to eq(bang_config)
+        expect(directives.directive_for(source_via, Pathname.pwd)).to eq(bang_config)
       end
+    end
+
+    it 'matches an absolute source path relative to the configuration directory' do
+      source = Pathname.new(source_via).expand_path
+      expect(directives.directive_for(source, Pathname.pwd)).to eq(bang_config)
     end
 
     context 'when our source is not in a directory for which we have a directive' do
       it 'returns nil' do
-        expect(directives.directive_for('does/not/exist')).to be_nil
+        expect(directives.directive_for('does/not/exist', Pathname.pwd)).to be_nil
       end
     end
   end
@@ -38,7 +43,7 @@ RSpec.describe Reek::Configuration::DirectoryDirectives do
       let(:file_as_path) { SAMPLES_DIR.join('smelly_source').join('inline.rb') }
 
       it 'raises an error' do
-        expect { directives.add(file_as_path => nil) }.to raise_error(Reek::Errors::ConfigFileError)
+        expect { directives.add({ file_as_path => nil }, Pathname.pwd) }.to raise_error(Reek::Errors::ConfigFileError)
       end
     end
   end
@@ -89,12 +94,6 @@ RSpec.describe Reek::Configuration::DirectoryDirectives do
       source_base_dir = 'bar/something/.spec/direct'
       hit = directives.send :best_match_for, source_base_dir
       expect(hit.to_s).to eq('bar/**/.spec/*')
-    end
-
-    it 'returns the corresponding directory when source_base_dir is an absolute_path' do
-      source_base_dir = Pathname.new('foo/bar').expand_path
-      hit = directives.send :best_match_for, source_base_dir
-      expect(hit.to_s).to eq('foo/bar')
     end
 
     it 'does not match an arbitrary directory when source_base_dir contains a character that could match the .' do

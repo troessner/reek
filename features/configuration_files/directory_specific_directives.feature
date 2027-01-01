@@ -58,6 +58,25 @@ Feature: Directory directives
     3 total warnings
     """
 
+  Scenario: Apply directory directives from a parent configuration
+    Given a file named "web+app/.reek.yml" with:
+      """
+      directories:
+        "config/":
+          IrresponsibleModule:
+            enabled: false
+      """
+    And a file named "web+app/config/application.rb" with:
+      """
+      class Application
+        def call; end
+      end
+      """
+    When I cd to "web+app/config"
+    And I run reek application.rb
+    Then it reports nothing
+    And it succeeds
+
   Scenario: Ignore trailing slashes
     Given a file named "web_app/config.reek" with:
       """

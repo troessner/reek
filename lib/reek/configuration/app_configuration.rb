@@ -24,6 +24,8 @@ module Reek
       #
       # @public
       def self.from_path(path)
+        return from_default_path unless path
+
         values = ConfigurationFileFinder.find_and_load(path: path)
         new(values: values)
       end
@@ -34,8 +36,12 @@ module Reek
       #
       # @public
       def self.from_default_path
-        values = ConfigurationFileFinder.find_and_load(path: nil)
-        new(values: values)
+        file = ConfigurationFileFinder.find
+        return default unless file
+
+        base_dir = file.dirname
+        base_dir = Pathname.pwd if base_dir == Pathname.new(Dir.home)
+        new(values: ConfigurationFileFinder.load_from_file(file), base_dir: base_dir)
       end
 
       # Instantiate a configuration by passing everything in.
@@ -62,7 +68,7 @@ module Reek
       # @return [Hash] the directory directive for the source with the default directive
       #                reverse-merged into it.
       def directive_for(source_via)
-        hit = directory_directives.directive_for(source_via)
+        hit = directory_directives.directive_for(source_via, @base_dir)
         hit ? default_directive.merge(hit) : default_directive
       end
 
@@ -76,14 +82,15 @@ module Reek
           when EXCLUDE_PATHS_KEY
             excluded_paths.add value
           when DIRECTORIES_KEY
-            directory_directives.add value
+            directory_directives.add(value, @base_dir)
           when DETECTORS_KEY
             default_directive.add value
           end
         end
       end
 
-      def initialize(values: {})
+      def initialize(values: {}, base_dir: Pathname.pwd)
+        @base_dir = base_dir
         load_values(values)
       end
 
